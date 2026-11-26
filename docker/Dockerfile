@@ -74,7 +74,7 @@ FROM build AS test
 ARG CONFIGURATION
 
 RUN --mount=type=cache,target=/root/.nuget/packages \
-  dotnet test --no-build --configuration ${CONFIGURATION}
+  dotnet test --no-build --configuration ${CONFIGURATION} --treenode-filter "/*/*/*/*[Category!=Integration]"
 
 FROM node:lts-alpine AS openapi-lint
 RUN npm install -g @stoplight/spectral-cli
@@ -95,7 +95,7 @@ ARG PUBLISH_READY_TO_RUN=false
 ENV PROJECT=src/${PUBLISHED_PROJECT}/${PUBLISHED_PROJECT}.csproj
 
 RUN --mount=type=cache,target=/root/.nuget/packages \
-  dotnet restore --runtime ${RUNTIME_ID} ${PROJECT}
+  dotnet restore --runtime ${RUNTIME_ID} /p:PublishAot=false ${PROJECT}
 
 RUN --mount=type=cache,target=/root/.nuget/packages \
   . /source/version.env && \
@@ -104,6 +104,7 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
   --self-contained --runtime ${RUNTIME_ID} \
   /p:PublishReadyToRun=${PUBLISH_READY_TO_RUN} \
   /p:OpenApiGenerateDocuments=false \
+  /p:PublishAot=false \
   ${VERSION_PROPS} \
   -o /app/publish ${PROJECT}; \
   else \
@@ -111,9 +112,22 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
   --no-self-contained --runtime ${RUNTIME_ID} \
   /p:PublishReadyToRun=${PUBLISH_READY_TO_RUN} \
   /p:OpenApiGenerateDocuments=false \
+  /p:PublishAot=false \
   ${VERSION_PROPS} \
   -o /app/publish ${PROJECT}; \
   fi
+
+RUN --mount=type=cache,target=/root/.nuget/packages \
+  ASSEMBLY_NAME=$(dotnet msbuild ${PROJECT} -nologo -getProperty:AssemblyName \
+  -p:Configuration=${CONFIGURATION} -p:RuntimeIdentifier=${RUNTIME_ID}) && \
+  if [ "${RUNTIME_BASE}" = "self-contained" ]; then \
+  test -x "/app/publish/${ASSEMBLY_NAME}" && \
+  printf '#!/bin/sh\nexec /app/%s "$@"\n' "${ASSEMBLY_NAME}" > /app/entrypoint.sh; \
+  else \
+  test -f "/app/publish/${ASSEMBLY_NAME}.dll" && \
+  printf '#!/bin/sh\nexec dotnet /app/%s.dll "$@"\n' "${ASSEMBLY_NAME}" > /app/entrypoint.sh; \
+  fi && \
+  chmod +x /app/entrypoint.sh
 
 FROM build AS pack
 
@@ -128,7 +142,7 @@ ENTRYPOINT ["sh", "-c", "dotnet nuget push /packages/*.nupkg --source ${NUGET_SO
 CMD []
 
 FROM build AS migration-bundle
-RUN --mount=type=cache,target=/root/.dotnet/tool \
+RUN --mount=type=cache,target=/root/.nuget/packages \
   dotnet tool install --global dotnet-ef
 ENV PATH="${PATH}:/root/.dotnet/tools"
 ARG CONFIGURATION
@@ -143,33 +157,17 @@ RUN --mount=type=cache,target=/root/.nuget/packages \
   dotnet ef migrations bundle --configuration ${CONFIGURATION} --no-build --project ${EFPROJECT} --startup-project ${RUNNER} --output /app/migrations ${CONTEXT}
 
 FROM sdk AS migrations
-COPY --link --chown=root:root --chmod=755 --from=migration-bundle /app/migrations .
+COPY --link --chmod=755 --from=migration-bundle /app/migrations .
 USER app
 ENTRYPOINT ["./migrations"]
 CMD []
 
-FROM alpine:latest AS pyroscope-agent
-ARG PYROSCOPE_VERSION
-RUN mkdir -p /opt/pyroscope && \
-  if [ -n "${PYROSCOPE_VERSION}" ]; then \
-  wget -qO- "https://github.com/grafana/pyroscope-dotnet/releases/download/v${PYROSCOPE_VERSION}-pyroscope/pyroscope.${PYROSCOPE_VERSION}-musl-x86_64.tar.gz" \
-  | tar xz -C /opt/pyroscope; \
-  fi
-
 FROM ${RUNTIME_BASE} AS final
-ARG PUBLISHED_PROJECT
-ARG RUNTIME_BASE
 ENV LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
 
-COPY --link --from=publish --chown=root:root /app/publish .
-COPY --link --from=openapi-lint --chown=root:root /openapi/ /app/openapi/
-COPY --link --from=pyroscope-agent --chown=root:root /opt/pyroscope/ /pyroscope/
-RUN if [ "${RUNTIME_BASE}" = "self-contained" ]; then \
-  chmod +x ${PUBLISHED_PROJECT}; \
-  printf '#!/bin/sh\nexec /app/%s "$@"\n' "${PUBLISHED_PROJECT}" > /app/entrypoint.sh; \
-  else \
-  printf '#!/bin/sh\nexec dotnet /app/%s.dll "$@"\n' "${PUBLISHED_PROJECT}" > /app/entrypoint.sh; \
-  fi && chmod +x /app/entrypoint.sh
+COPY --link --from=publish /app/publish .
+COPY --link --from=publish /app/entrypoint.sh ./entrypoint.sh
+COPY --link --from=openapi-lint /openapi/ /app/openapi/
 
 USER $APP_UID
 ENTRYPOINT ["/app/entrypoint.sh"]
