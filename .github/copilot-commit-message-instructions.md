@@ -1,8 +1,10 @@
+# Commit Messages
+
 Follow [gitmoji](https://gitmoji.dev) conventions. Use the **emoji character** (not the `:shortcode:`).
 
 ## Format
 
-```
+```text
 <emoji> <imperative summary, third person>
 
 <longer explanation of what and why, wrap at 72 chars>
