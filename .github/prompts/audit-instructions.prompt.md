@@ -17,7 +17,7 @@ List every `*.instructions.md` and every `**/SKILL.md`, plus `copilot-instructio
 
 For each instructions file:
 
-- `applyTo` glob exists and matches actual files in the repo (no dead globs).
+- `applyTo` glob exists and matches actual files in the repo (no dead globs). Globs for file types that repositories created from this template are expected to contain, such as Terraform configuration or GitOps manifests, are not dead.
 - `description` accurately reflects the content (no stale TOCs, no over-promises).
 - Content is project-specific — flag anything restating universal Markdown / C# / formatter rules, or duplicating the agent runtime (e.g., "work in parallel", "save to memory").
 - File defers to enforcement layers (`.editorconfig`, analyzers, `Directory.Build.props`) instead of restating their rules.
