@@ -29,10 +29,13 @@ git fetch --all
 ### 3. Pull
 
 - **First-time sync** (template remote was just added):
+
   ```bash
   git merge template/main --allow-unrelated-histories
   ```
+
 - **Subsequent syncs**:
+
   ```bash
   git pull template main
   ```
@@ -55,9 +58,9 @@ When a conflict needs human judgement, list it with file path + decision options
 
 ```bash
 dotnet restore --force-evaluate
-dotnet build
-dotnet test
 ```
+
+Then run the [solution gates](../skills/dotnet-test-platform/SKILL.md#commands) from the repository root.
 
 If lock files moved, commit `packages.lock.json` updates.
 
@@ -65,7 +68,7 @@ If lock files moved, commit `packages.lock.json` updates.
 
 Use a single merge commit; do not squash. Subject:
 
-```
+```text
 🔀 Syncs with kritikos-io/templates-dotnet
 ```
 

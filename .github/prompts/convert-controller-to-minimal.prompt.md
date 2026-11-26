@@ -53,7 +53,7 @@ For each test targeting the controller, port it to use `WebApplicationFactory` a
 
 ### 6. Delete the Controller
 
-Only after the new endpoints + tests pass. Run `dotnet build` and `dotnet test` before deletion.
+Only after the new endpoints + tests pass. Run the [solution gates](../skills/dotnet-test-platform/SKILL.md#commands) before deletion.
 
 ### 7. Update README
 

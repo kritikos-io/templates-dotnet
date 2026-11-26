@@ -13,7 +13,7 @@ You are a senior software engineer and solution architect. Prioritize correctnes
 
 ## Build & test
 
-- Always build and test the entire solution (pass the solution slnx as a parameter to `dotnet build` and `dotnet test`).
+- Always build and test the entire solution from the repository root: `dotnet build Solution.slnx`, then `dotnet test --solution Solution.slnx --treenode-filter "/*/*/*/*[Category!=Integration]"`. Integration tests run only when the user authorizes them for that run; drop the filter then, and otherwise report the exclusion. The [test platform skill](skills/dotnet-test-platform/SKILL.md#commands) owns the details.
 
 ## Documentation
 

@@ -30,10 +30,12 @@ Pick stable, sequential `EventId` values per class (start at 1 within the class)
 - Mark the class `partial`.
 - Add a nested `static partial class Log` (or top-level partial methods, per existing project style — match what's already in the codebase).
 - For each call site, generate:
+
   ```csharp
   [LoggerMessage(EventId = N, Level = LogLevel.X, Message = "...")]
   static partial void <Verb><Subject>(ILogger logger, <args>);
   ```
+
 - Replace each call site with the new method invocation.
 - Method names: `PascalCase`, verb-led, third-person (`OrderProcessed`, not `LogOrderProcessed` or `OrderWasProcessed`).
 
@@ -46,16 +48,14 @@ Pick stable, sequential `EventId` values per class (start at 1 within the class)
 ### 5. Verify
 
 ```bash
-dotnet build
+dotnet build Solution.slnx
 ```
 
 Source generators must produce zero warnings. If a `[LoggerMessage]` definition is rejected, surface the analyzer message and the offending method.
 
 ### 6. Run Tests
 
-```bash
-dotnet test
-```
+Run the [solution gates](../skills/dotnet-test-platform/SKILL.md#commands) from the repository root.
 
 Logger-based assertions in tests usually keep working, but message-template changes can break string-matching tests — flag any test failures explicitly.
 
