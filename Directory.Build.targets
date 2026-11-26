@@ -15,6 +15,15 @@
     <GenerateSBOM Condition="'$(IsPackable)' != 'false' AND '$(IsTestProject)' != 'true'">true</GenerateSBOM>
   </PropertyGroup>
 
+  <!-- Reports Native AOT warnings in application builds; PublishAot stays a per-project opt-in -->
+  <PropertyGroup Label="Native AOT Analysis"
+    Condition="'$(IsTestProject)' != 'true' AND ('$(OutputType)' == 'Exe' OR '$(OutputType)' == 'WinExe') AND '$(UseWPF)' != 'true' AND '$(UseWindowsForms)' != 'true' AND '$(UseMaui)' != 'true'">
+    <EnableAotAnalyzer Condition="'$(EnableAotAnalyzer)' == ''">true</EnableAotAnalyzer>
+    <EnableTrimAnalyzer Condition="'$(EnableTrimAnalyzer)' == ''">true</EnableTrimAnalyzer>
+    <EnableSingleFileAnalyzer Condition="'$(EnableSingleFileAnalyzer)' == ''">true</EnableSingleFileAnalyzer>
+    <EnableRequestDelegateGenerator Condition="'$(EnableRequestDelegateGenerator)' == '' AND '$(UsingMicrosoftNETSdkWeb)' == 'true'">true</EnableRequestDelegateGenerator>
+  </PropertyGroup>
+
   <ItemGroup
     Condition="'$(UsingMicrosoftNETSdkWeb)' == 'True' AND @(PackageReference->WithMetadataValue('Identity','Microsoft.AspNetCore.OpenApi')->Count()) &gt; 0">
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
@@ -29,6 +38,21 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Label="xUnit Configuration"
+    Condition="'$(IsTestProject)' == 'true' AND Exists('$(MSBuildThisFileDirectory)xunit.runner.json') AND '@(PackageReference)' != '' AND '@(PackageReference->ToLowerInvariant()->StartsWith('xunit')->Distinct())' != 'False'">
+    <Content Include="$(MSBuildThisFileDirectory)xunit.runner.json" Link="xunit.runner.json"
+      CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup Label="Polyfills" Condition="'$(EnablePolyfills)' != 'false' AND '$(Language)' == 'C#'">
+    <PackageReference Include="Meziantou.Polyfill">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <Compile Include="$(MSBuildThisFileDirectory)src/Polyfills/TypeForwards.cs" Visible="false"
+      Condition="$(TargetFrameworks.Contains('netstandard'))" />
   </ItemGroup>
 
   <Target Name="RenameOpenApiDocuments"

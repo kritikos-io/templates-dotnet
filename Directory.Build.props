@@ -29,8 +29,12 @@
     <!-- Enable .NET 5+ native analyzers -->
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <!-- Use latest stable language features -->
-    <AnalysisLevel>preview</AnalysisLevel>
+    <AnalysisLevel>latest</AnalysisLevel>
     <AnalysisMode>All</AnalysisMode>
+    <!-- SDK 10 applies AnalysisMode to IDE rules only when this differs from AnalysisLevel, SDK 11 only when set -->
+    <AnalysisLevelStyle>preview</AnalysisLevelStyle>
+    <!-- Every compiler warning wave; the SDK sets this only for AnalysisLevel=preview -->
+    <WarningLevel Condition="'$(MSBuildProjectExtension)' == '.csproj'">9999</WarningLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <!-- <TreatWarningsAsErrors Condition="'$(TreatWarningsAsErrors)' ==
     ''">true</TreatWarningsAsErrors> -->
