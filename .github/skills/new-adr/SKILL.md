@@ -9,13 +9,15 @@ You are assisting the user in producing a well-structured, comprehensive ADR. As
 
 Reference: <https://adr.github.io>.
 
+Read the [ADR editing rules](../../instructions/adr.instructions.md) before drafting or changing a record. This repository's MADR format and accepted-record immutability take precedence over external examples.
+
 ## When to Use
 
 - A design choice has a **measurable effect on architecture or quality attributes** (security, performance, scalability, maintainability, cost, DX).
 - The decision is **non-obvious**, has **trade-offs**, or **supersedes** prior guidance.
 - A reviewer or future maintainer would reasonably ask *"why did we do it this way?"*.
 
-**Not an ADR**: cosmetic refactors, bug fixes, style preferences, or decisions with no viable alternatives. Use a commit message or code comment instead.
+**Not an ADR**: cosmetic refactors, bug fixes, style preferences, or decisions with no viable alternatives. Use a commit message, PR description or the XML documentation `<remarks>` of the affected code instead.
 
 ## Location & Filename
 
@@ -27,7 +29,7 @@ Determine the next `NNNN` by scanning existing files and incrementing the highes
 
 ## Required Sections
 
-Every ADR must include these MADR sections, in order:
+This repository requires these MADR sections, in order (including sections that upstream MADR makes optional):
 
 1. **Context and Problem Statement** — the situation, goals, and constraints that frame the decision; pose the problem as a question when helpful.
 2. **Decision Drivers** — bullet list of forces, concerns, and quality attributes that matter.
@@ -41,7 +43,7 @@ MADR-optional sections (include when they add value):
 
 ### Comparison Table (project addition)
 
-When using **Pros and Cons of the Options**, lead with a Yes/No/Maybe matrix scoring each option against each driver. This is a project convention on top of MADR, not part of the spec, but it forces explicit comparison and exposes weak options.
+When using **Pros and Cons of the Options** with more than two options, lead with a Yes/No/Maybe matrix scoring each option against each driver; the matrix is optional for two options. This is a project convention on top of MADR, not part of the spec, but it forces explicit comparison and exposes weak options.
 
 ```markdown
 | Driver     | Option A | Option B | Option C |
@@ -55,18 +57,18 @@ When using **Pros and Cons of the Options**, lead with a Yes/No/Maybe matrix sco
 `proposed` → `accepted` → (`deprecated` | `superseded by ADR-NNNN`) · `rejected` is terminal from `proposed`.
 
 - New ADRs start as `proposed` unless the user confirms acceptance.
-- When superseding, **update the old ADR's status** to `superseded by ADR-NNNN` and add a back-link. Never rewrite history of an accepted ADR.
+- Only once the replacement ADR is accepted, **update the old ADR's status** to `superseded by ADR-NNNN`, update its date, and add a back-link. While the replacement is proposed, describe the intended supersession in the new ADR without changing the predecessor's status. Never rewrite an accepted decision's historical content.
 - `date` reflects the last status change.
 
 ## MADR Template
 
-This skill follows the [MADR 4.0](https://adr.github.io/madr/) (Markdown Any Decision Records) format with one project addition (see *Comparison Table* above). Copy [MADR.md](MADR.md) to `docs/adr/NNNN-kebab-title.md` and fill in the placeholders. The folder `docs/adr/` is a project convention; MADR's own recommendation is `docs/decisions/`.
+This skill follows the [MADR 4.0](https://adr.github.io/madr/) (Markdown Architectural Decision Records) format with the repository requirements above. Copy [MADR.md](MADR.md) to `docs/adr/NNNN-kebab-title.md` and fill in the placeholders. The folder `docs/adr/` is a project convention; MADR's own recommendation is `docs/decisions/`.
 
 ## Procedure
 
-1. **Confirm significance.** Check against the "When to Use" criteria. If it doesn't qualify, suggest a lighter alternative (code comment, PR description, CHANGELOG entry) and stop.
+1. **Confirm significance.** Check against the "When to Use" criteria. If it doesn't qualify, suggest a lighter alternative (commit message, PR description or XML `<remarks>`) and stop.
 2. **Assign a number.** List `docs/adr/` and pick the next `NNNN`.
-3. **Interview the user — one section at a time.** Ask focused questions for the current section, offer suggestions/examples where useful, then move on. Do not dump every question at once.
+3. **Gather evidence and interview the user — one section at a time.** Inspect the relevant implementation and prior ADRs, then check version-relevant official sources. Separate established behavior, proposals, assumptions and unresolved questions. Ask focused questions for missing decisions; do not re-ask settled choices.
 4. **Show progress** after each section using a status table with these markers:
    - ✔️ completed
    - 🟡 in progress
@@ -84,9 +86,9 @@ This skill follows the [MADR 4.0](https://adr.github.io/madr/) (Markdown Any Dec
    ```
 
 5. **Draft the ADR** as sections are filled. Keep the title short and decision-oriented (`"Use X for Y"` or `"Adopt X over Y"`). Status = `proposed` unless the user confirms acceptance.
-6. **Handle supersession.** If this ADR replaces another, update the predecessor's frontmatter `status` to `superseded by ADR-NNNN` and add a cross-link in its body.
-7. **Update index.** If `docs/adr/README.md` exists, append the new entry with status; otherwise offer to create one.
-8. **Save & confirm.** Write the file to `docs/adr/NNNN-kebab-title.md`, validate frontmatter YAML and filename, and confirm the saved path back to the user.
+6. **Handle supersession.** Follow the acceptance gate in Status Lifecycle; when the replacement is accepted, update only the predecessor's status, date and back-link.
+7. **Update index.** If `docs/adr/README.md` exists, add the new entry and update any predecessor status changed by accepted supersession; otherwise offer to create one.
+8. **Save & confirm.** Write the file to `docs/adr/NNNN-kebab-title.md`, validate frontmatter YAML and filename, and confirm the saved path back to the user. ADRs are not solution items: do not add them or the index to `Solution.slnx`.
 
 ## Quality Bar
 
@@ -94,4 +96,7 @@ This skill follows the [MADR 4.0](https://adr.github.io/madr/) (Markdown Any Dec
 - **Options are real alternatives** that were genuinely considered — not strawmen.
 - **Consequences include the downsides** we accept. An ADR with only positives is incomplete.
 - **Links > prose** for context already documented elsewhere (issues, RFCs, benchmarks).
-- **Immutable once accepted.** Further changes happen via a new ADR that supersedes.
+- **Deep-link factual claims** to defining files, tests, measurements or version-relevant official documentation. Use commit permalinks when the examined revision matters; verify destinations and do not expose private paths or repository identities in public records.
+- **Acceptance is not implementation progress.** When the decision can be verified, record measurable confirmation criteria agreed with the user in the Confirmation subsection, and distinguish an accepted decision from verified delivery. Record ongoing implementation status outside the ADR, such as in the tracking issue or pull request; an accepted ADR receives only the edits the ADR editing rules permit.
+- **Review is read-only.** When asked to review an ADR, report evidence, alternatives, consistency and validation gaps without rewriting it. A design discussion does not authorize implementation, commits or publication.
+- **Immutable decision content once accepted.** New decisions require a superseding ADR; the limited typo, link and lifecycle edits permitted by the ADR editing rules remain allowed.
