@@ -34,7 +34,7 @@ RUN --mount=type=cache,target=/root/.nuget/packages dotnet tool install --global
 ENV PATH="${PATH}:/root/.dotnet/tools"
 COPY --link --parents **/GitVersion.yml ./
 COPY --link .git/ ./.git/
-RUN dotnet-gitversion /output json > /version.json
+RUN dotnet-gitversion --output json --telemetry-opt-out > /version.json
 
 FROM restore AS build
 ARG CONFIGURATION

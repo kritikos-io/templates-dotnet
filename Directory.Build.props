@@ -171,6 +171,10 @@
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
   </PropertyGroup>
 
+  <PropertyGroup Label="Versioning">
+    <GitVersion_CommandLineArguments>--telemetry-opt-out</GitVersion_CommandLineArguments>
+  </PropertyGroup>
+
   <ItemGroup Label="Versioning" Condition="'$(IsTestProject)' != 'true'">
     <PackageReference Include="GitVersion.MsBuild" Condition="Exists('$(MSBuildThisFileDirectory)\.git')">
       <PrivateAssets>all</PrivateAssets>

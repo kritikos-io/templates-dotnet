@@ -1,6 +1,6 @@
 <Project>
   <ItemGroup Label="Packages">
-    <PackageVersion Include="GitVersion.MsBuild" Version="6.8.2" />
+    <PackageVersion Include="GitVersion.MsBuild" Version="7.0.1" />
     <PackageVersion Include="Meziantou.Polyfill" Version="1.0.173" />
     <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.10" />
     <PackageVersion Include="Microsoft.Sbom.Targets" Version="4.1.5" />

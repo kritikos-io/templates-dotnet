@@ -1,46 +1,50 @@
+calculation:
+  branches:
+    release:
+      increment: Patch
+      is-main-branch: true
+      is-release-branch: true
+      label: ''
+      mode: ContinuousDeployment
+      regex: "^releases?[\\/-](?<BranchName>.+)"
+      source-branches:
+        - main
+    develop:
+      increment: Minor
+      label: alpha
+      mode: ContinuousDelivery
+      prevent-increment:
+        when-current-commit-tagged: false
+      regex: ^develop$
+      source-branches:
+        - main
+    feature:
+      source-branches:
+        - main
+        - develop
+        - release
+    hotfix:
+      source-branches:
+        - main
+        - release
+    pull-request:
+      source-branches:
+        - main
+        - develop
+        - release
+        - feature
+        - hotfix
+  ignore:
+    paths:
+      - "^(?!src\\/|Directory\\.Packages\\.props|GitVersion.yml).*"
+  prevent-increment:
+    of-merged-branch: true
+    when-current-commit-tagged: true
+  tag-prefix: "[vV]?"
+output:
+  branches:
+    release:
+      pre-release-weight: 55000
+    develop:
+      pre-release-weight: 0
 workflow: TrunkBased/preview1
-tag-prefix: '[vV]?'
-ignore:
-  paths:
-  - ^(?!src\/|Directory\.Packages\.props|GitVersion.yml).*
-branches:
-  release:
-    mode: ContinuousDeployment
-    label: ''
-    increment: Patch
-    regex: ^releases?[\/-](?<BranchName>.+)
-    source-branches:
-    - main
-    is-release-branch: true
-    is-main-branch: true
-    pre-release-weight: 55000
-  develop:
-    mode: ContinuousDelivery
-    label: alpha
-    increment: Minor
-    regex: ^develop$
-    source-branches:
-    - main
-    prevent-increment:
-      when-current-commit-tagged: false
-    pre-release-weight: 0
-  feature:
-    source-branches:
-    - main
-    - develop
-    - release
-  hotfix:
-    source-branches:
-    - main
-    - release
-  pull-request:
-    source-branches:
-    - main
-    - develop
-    - release
-    - feature
-    - hotfix
-
-prevent-increment:
-  of-merged-branch: true
-  when-current-commit-tagged: true
