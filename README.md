@@ -31,7 +31,7 @@ Apart from a robust configuration, this template specifically includes:
 - Git history to semantic versioning integration using GitVersion
 - Artifacts layout, to avoid bin/obj folders all over the place. These are placed in the `artifacts` folder at the solution level, and are further organized by project and configuration. Can also be overridden either at the project level or by a Directory.Build.props above the repository root to redirect them to a different location.
 - Native AOT warnings in every application build: executables other than tests, WPF, Windows Forms and MAUI run the AOT, trim and single-file analyzers, and Web SDK projects add the Minimal API request delegate generator. Publishing native binaries stays a per-project `PublishAot` opt-in.
-- Local, conditionally compiled polyfills from `src/.polyfills`, linked into C# projects without a polyfill package. They support compiler and analyzer attributes, records and `init`, required members, unions and closed hierarchies, and the standard argument throw helpers.
+- Local, conditionally compiled polyfills from `src/.polyfills`, linked into C# projects without a polyfill package. They support compiler, analyzer and editor attributes, records and `init`, required members, unions and closed hierarchies, and the standard argument throw helpers.
 - Central package management, to avoid version conflicts and make it easier to update dependencies.
 - Additional targets that enable change log generated from git history, and SBOM generation.
 
