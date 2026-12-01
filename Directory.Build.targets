@@ -46,13 +46,9 @@
       CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
-  <ItemGroup Label="Polyfills" Condition="'$(EnablePolyfills)' != 'false' AND '$(Language)' == 'C#'">
-    <PackageReference Include="Meziantou.Polyfill">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <Compile Include="$(MSBuildThisFileDirectory)src/Polyfills/TypeForwards.cs" Visible="false"
-      Condition="$(TargetFrameworks.Contains('netstandard'))" />
+  <ItemGroup Label="Local Polyfills" Condition="'$(EnablePolyfills)' != 'false' AND '$(Language)' == 'C#'">
+    <Compile Include="$(MSBuildThisFileDirectory)src\.polyfills\**\*.cs"
+      Exclude="@(Compile->'%(FullPath)')" LinkBase="Polyfills" Visible="false" />
   </ItemGroup>
 
   <Target Name="RenameOpenApiDocuments"

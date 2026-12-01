@@ -31,7 +31,7 @@ Apart from a robust configuration, this template specifically includes:
 - Git history to semantic versioning integration using GitVersion
 - Artifacts layout, to avoid bin/obj folders all over the place. These are placed in the `artifacts` folder at the solution level, and are further organized by project and configuration. Can also be overridden either at the project level or by a Directory.Build.props above the repository root to redirect them to a different location.
 - Native AOT warnings in every application build: executables other than tests, WPF, Windows Forms and MAUI run the AOT, trim and single-file analyzers, and Web SDK projects add the Minimal API request delegate generator. Publishing native binaries stays a per-project `PublishAot` opt-in.
-- Polyfills for every C# project through the [Meziantou.Polyfill] source generator, so older targets such as `netstandard2.0` can use records, `init`, `required` members, `^` and `..`, `lock` on `System.Threading.Lock`, nullable, trimming and other compiler attributes, C# 15 unions and closed classes, and many newer APIs. `src/Polyfills/TypeForwards.cs` adds the `IsExternalInit` forward that multi-targeted libraries need and the generator lacks. A project opts out with `<EnablePolyfills>false</EnablePolyfills>`.
+- Local, conditionally compiled polyfills from `src/.polyfills`, linked into C# projects without a polyfill package. They support compiler and analyzer attributes, records and `init`, required members, unions and closed hierarchies, and the standard argument throw helpers.
 - Central package management, to avoid version conflicts and make it easier to update dependencies.
 - Additional targets that enable change log generated from git history, and SBOM generation.
 
@@ -67,6 +67,11 @@ docker compose -f docker/compose.sample.yaml up -d sample-api-profiled
 
 ## Recommendations
 
+### Target Compatibility
+
+> [!NOTE]
+> Local polyfills are internal and marked as embedded to avoid conflicts across assemblies. Set `<EnablePolyfills>false</EnablePolyfills>` to opt out, including when a dependency already supplies the same compatibility types. Compiler support is still required. Runtime types such as `Index`, `Range`, `System.Threading.Lock` and `TimeProvider` are not polyfilled; use them only on targets that provide them. Custom collection builders and interpolated-string handlers still need their own implementations and any required span support.
+
 ### Central Package Management
 
 > [!IMPORTANT]
@@ -79,6 +84,5 @@ docker compose -f docker/compose.sample.yaml up -d sample-api-profiled
 
 [Central Package Management]: https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management
 [Entity Framework Core MSBuild integration]: https://learn.microsoft.com/en-us/ef/core/cli/msbuild
-[Meziantou.Polyfill]: https://github.com/meziantou/Meziantou.Polyfill
 [Pyroscope]: https://grafana.com/docs/pyroscope/latest/
 [Spectral]: https://github.com/stoplightio/spectral
