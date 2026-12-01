@@ -33,6 +33,7 @@ Apart from a robust configuration, this template specifically includes:
 - Native AOT warnings in every application build: executables other than tests, WPF, Windows Forms and MAUI run the AOT, trim and single-file analyzers, and Web SDK projects add the Minimal API request delegate generator. Publishing native binaries stays a per-project `PublishAot` opt-in.
 - Local, conditionally compiled polyfills from `src/.polyfills`, linked into C# projects without a polyfill package. They support compiler, analyzer and editor attributes, records and `init`, required members, unions and closed hierarchies, and the standard argument throw helpers.
 - Central package management, to avoid version conflicts and make it easier to update dependencies.
+- C# style checks through DotNetAnalyzers' [StyleCop.Analyzers], configured in `stylecop.json`.
 - Additional targets that enable change log generated from git history, and SBOM generation.
 
 ## Agent Skills
@@ -86,3 +87,4 @@ docker compose -f docker/compose.sample.yaml up -d sample-api-profiled
 [Entity Framework Core MSBuild integration]: https://learn.microsoft.com/en-us/ef/core/cli/msbuild
 [Pyroscope]: https://grafana.com/docs/pyroscope/latest/
 [Spectral]: https://github.com/stoplightio/spectral
+[StyleCop.Analyzers]: https://github.com/DotNetAnalyzers/StyleCopAnalyzers
